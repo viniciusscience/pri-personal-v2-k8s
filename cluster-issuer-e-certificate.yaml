@@ -1,0 +1,30 @@
+# ClusterIssuer HTTP-01 para Traefik
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-http
+spec:
+  acme:
+    email: daftwarz@pricorreapersonal.page
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-http-key
+    solvers:
+      - http01:
+          ingress:
+            class: traefik
+---
+# Certificate para pricorreapersonal.page
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: pricorreapersonal-tls
+  namespace: pri
+spec:
+  secretName: pricorreapersonal-tls
+  issuerRef:
+    name: letsencrypt-http
+    kind: ClusterIssuer
+  commonName: pricorreapersonal.page
+  dnsNames:
+    - pricorreapersonal.page

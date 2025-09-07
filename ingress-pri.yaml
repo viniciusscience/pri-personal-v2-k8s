@@ -1,0 +1,27 @@
+# 1. FRONTEND INGRESS (Angular)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pri-frontend-ingress
+  namespace: pri
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    cert-manager.io/cluster-issuer: letsencrypt-dns
+    traefik.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - pricorreapersonal.page
+      secretName: pricorreapersonal-tls
+  rules:
+    - host: pricorreapersonal.page
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pri-frontend-service # <- o service do seu Nginx/Angular
+                port:
+                  number: 80

@@ -1,0 +1,39 @@
+# 2. BACKEND INGRESS (API)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lista-espera-backend-ingress
+  namespace: pri
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/force-ssl-redirect: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: pri/lista-espera-strip@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - pricorreapersonal.page
+      secretName: pricorreapersonal-tls
+  rules:
+    - host: pricorreapersonal.page
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: lista-espera-service
+                port:
+                  number: 8081
+
+---
+# 3. MIDDLEWARE PARA REMOVER /api
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: lista-espera-strip
+  namespace: pri
+spec:
+  stripPrefix:
+    prefixes:
+      - /api
